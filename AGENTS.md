@@ -1,5 +1,3 @@
 # Agent guidance
 
-Read docs/handoff.md, docs/architecture.md and the canonical docs/plan.md on main; inspect live issues/PRs/CI. This repository owns the copy-ready analysis consumer template only. The public analyzer is owned by brainboxemb/tool.cad.analyzer. Keep local Python integration in modules/, native inputs and optional analysis.yml in analysis/. Do not copy the analyzer implementation.
-
-Use the simple Analysis workflow and manual enabled flag. No SCons, custom cache, generic CI migration or per-checkpoint CI configuration. Keep generated output off main. Focus on the quality and usefulness of analysis; keep template maintenance small. Live monitoring is out of scope.
+Read [user manual](docs/user-manual.md), [developer manual](docs/developer-manual.md), docs/handoff.md and main:docs/plan.md. Inspect live issues/PRs/CI. This is the reusable consumer template; keep workflow orchestration declarative and tested Python logic in modules/. Keep the public analyzer external. One model owner under models/, mandatory revision.yml, numbered native revisions. No SCons, custom cache or generated data on main. Keep generic changes here before propagating to consumers.

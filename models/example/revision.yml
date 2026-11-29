@@ -1,0 +1,5 @@
+revisions:
+  - id: 001-baseline
+    parent: null
+    date: "2026-11-29"
+    summary: Register the existing native template example as a baseline.

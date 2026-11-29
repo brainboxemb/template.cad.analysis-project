@@ -3,27 +3,38 @@ from pathlib import Path
 import tempfile
 import unittest
 from build import select
+import yaml
+
+
+def register(owner, ids):
+    rows = []
+    for rid in ids:
+        rows.append({'id': rid, 'parent': rows[-1]['id'] if rows else None,
+                     'date': '2026-11-29', 'summary': 'Test checkpoint'})
+    (owner / 'revision.yml').write_text(yaml.safe_dump({'revisions': rows}))
 
 class SelectionTest(unittest.TestCase):
     def test_select_and_disable(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name in ("active", "disabled"):
-                owner = root / "analysis" / name
-                owner.mkdir(parents=True)
-                (owner / "model.sc").write_bytes(b"fixture")
-            (root / "analysis/disabled/analysis.yml").write_text("enabled: false\n")
+                owner = root / "models" / name
+                (owner / "revisions").mkdir(parents=True)
+                (owner / "revisions/001-baseline.sc").write_bytes(b"fixture")
+                register(owner, ["001-baseline"])
+            (root / "models/disabled/analysis.yml").write_text("enabled: false\n")
             result = select(root, root / "selected")
             self.assertEqual(list(result), ["active"])
-            self.assertTrue((root / "selected/analysis/active/model.sc").is_file())
+            self.assertTrue((root / "selected/analysis/active/revisions/001-baseline.sc").is_file())
             self.assertFalse((root / "selected/analysis/disabled").exists())
 
     def test_flat_revision_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            revisions = root / "analysis/plate/revisions"
+            revisions = root / "models/plate/revisions"
             revisions.mkdir(parents=True)
             for name in ("001-base.sc", "002-cut.sc"):
                 (revisions / name).write_bytes(b"fixture")
+            register(revisions.parent, ["001-base", "002-cut"])
             select(root, root / "selected")
             self.assertEqual(len(list((root / "selected/analysis/plate/revisions").glob("*.sc"))), 2)

@@ -1,0 +1,42 @@
+# Developer manual
+
+## Repository ownership
+
+| Repository | Responsibility |
+| --- | --- |
+| template.cad.analysis-project | Reusable consumer layout, integration, workflow, manuals |
+| 2026-011-03.cad.solidcraft-model-dev | Actual model development, native revisions and reconstruction experiments |
+| 2026-011-02.cad.solidcraft | Qualified reusable model catalog |
+| tool.cad.analyzer | Public analysis, native inspection, reports, diffs, step visualization |
+| lib.py.solidcraft.forge | Public Forge modeling API |
+| tool.cad.reference | Versioned native CAD API contracts |
+| docker.cad.solidcraft | Native engine runtime |
+| lib.py.cad.verification | Independent geometric verification |
+
+## Where to change what
+
+For a model change, update that owner's native checkpoint and revision.yml in the model-development repository. For a generic analysis or feature screenshot change, work in tool.cad.analyzer, qualify against its native integration tests and then update the external pin. For reusable workflow or consumer layout changes, work here first, qualify the example, and propagate to the consumer through a focused PR. Do not vendor analyzer code or duplicate runtime/verification ownership. Do not copy model-specific experiments back into the template.
+
+## External software
+
+dependencies.repos contains the exact analyzer Git commit. modules/analyzer-package/dependency.yml records expected wheel version/layout. Update the pin only after native qualification. Use vcs2l to import into ext/. Check the external checkout for local edits before reconciling; do not silently discard them. Build the wheel and verify metadata. CI starts clean; local runs use the same Python entry points. The pinned runtime image is defined in modules/pipeline/analyze.py. Do not use moving main as a dependency.
+
+## Pipeline
+
+The GitHub workflow declares triggers, runner setup, artifact transfers, job dependencies and branch publication. Executable logic belongs in modules/:
+
+- pipeline/setup.py: dependencies and offline tests.
+- pipeline/analyze.py and native.py: native container invocation and installed wheel.
+- analyzer/build.py and revisions.py: select models, validate register, call public analyzer and attach revision metadata.
+- pages/render.py and verify.py: Hugo rendering and preview checks.
+- pages/prepare.py, publish.py and guard.py: offline publication using the accepted build commit and stale-source checks.
+
+Main and short-lived branches. PRs validate without publishing. Main publishes only accepted results. Build output is in build/main/<owner>/<revision>/, including native files, PNG/SVG, capture JSON, reports and revision register. gh-pages contains rendered HTML and site theme assets, not large CAD outputs. Links use immutable build commit URLs. Never publish confidential native designs to a public repo. Previous build commits remain in history; avoid unnecessary large intermediates.
+
+## Qualification
+
+Use offline tests for owner selection and revision validation. Native engine behavior must be qualified by the analyzer against pinned runtime and real designs. Validate generated preview, source hash, revision metadata and links before publication. Keep CI workflow free of inline Python and complex shell scripts. No SCons or separate cache engine.
+
+## Timeline previews
+
+The requested optional step images belong in the analyzer. See analyzer issue #16. Qualify timeline marker semantics on disposable copies, save/render each active step, verify the input unchanged, and distinguish empty/sketch-only states or suppressed steps. Only then expose a model-local setting, with default off. Large PNGs stay on build; generated Markdown links them from the corresponding construction steps. Do not report this as implemented before native qualification.

@@ -1,0 +1,66 @@
+# User manual
+
+## 1. Start a project
+
+Create a repository from template.cad.analysis-project using only the default branch. Clone it. Install Python 3.12, Git, Docker and extended Hugo 0.169.0 for local builds. CI installs these automatically. GitHub Pages: Settings > Pages > Deploy from a branch > gh-pages / (root), after the first successful publication.
+
+## 2. Add a model
+
+Use one directory per design under models/<id>/ (lowercase slug). Remove the template example if not needed.
+
+~~~text
+models/my-model/
+  README.md
+  analysis.yml
+  revision.yml
+  revisions/
+    001-baseline.sc
+~~~
+
+Save the actual native SolidCraft file. Configure analysis.yml:
+
+~~~yaml
+enabled: true
+title: My model
+description: Design purpose
+~~~
+
+Set enabled: false to omit that owner from the next build. Its revision administration must still be valid.
+
+## 3. Record a revision
+
+Do not overwrite an accepted checkpoint. Save the next native state of the same lineage, for example revisions/002-clearance.sc. Update revision.yml in the same commit:
+
+~~~yaml
+revisions:
+  - id: 001-baseline
+    parent: null
+    date: "2026-11-29"
+    summary: Import original model.
+  - id: 002-clearance
+    parent: 001-baseline
+    date: "2026-11-30"
+    summary: Increase clearance at the mounting hole.
+~~~
+
+Dates are recording dates, not inferred creation dates. This is an example, not a second actual design. Use optional source fields repository, commit, path and blob for imported baselines. The register checks the source blob. Independent designs must not be presented as one continuous revision history.
+
+## 4. Run and inspect analysis
+
+Open a PR to validate changes. On main, the Analysis workflow publishes after successful analysis. Use Actions > Analysis > Run workflow for an explicit rerun.
+
+For a fresh local checkout, in an isolated Python environment:
+
+~~~sh
+python modules/pipeline/setup.py
+python modules/pipeline/analyze.py
+python modules/pages/render.py build/site-source build/site --repository OWNER/REPO --verify
+~~~
+
+Use a clean build directory for each run. Setup imports externals into ignored ext/ and installs the pinned wheel. Do not delete external local edits. See the developer manual for updates.
+
+View build/site/index.html through a local static server or download the analysis-site-preview artifact. The published site shows the recorded revision history, design overview, feature-by-feature construction, sketches, parameters, assembly and measured differences. The downloadable design-context.md includes exact evidence for AI-assisted reconstruction.
+
+## 5. Interpret results
+
+Revision descriptions record human intent; the analyzer measures native changes. A feature ID is not a permanent identity across unrelated files. Review warnings, omitted fields and unsupported sketch curves. A report is not geometric equivalence certification. Timeline step screenshots are planned as an optional analyzer capability; the current version has final native previews and sketch diagrams, not all intermediate screenshots.
