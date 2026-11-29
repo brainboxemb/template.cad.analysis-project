@@ -1,0 +1,48 @@
+[
+  {
+    "definition": {
+      "body_names": [
+        "Block body"
+      ],
+      "component": 3,
+      "corner": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "height": "2",
+      "length": "6",
+      "operation": "new_body",
+      "width": "4"
+    },
+    "error": null,
+    "id": 5,
+    "inputs": [
+      {
+        "expression": "6",
+        "label": "Length",
+        "param": "d1",
+        "unit": "mm"
+      },
+      {
+        "expression": "4",
+        "label": "Width",
+        "param": "d2",
+        "unit": "mm"
+      },
+      {
+        "expression": "2",
+        "label": "Height",
+        "param": "d3",
+        "unit": "mm"
+      }
+    ],
+    "name": "Block solid",
+    "omitted": [],
+    "rolled_back": false,
+    "suppressed": false,
+    "type": "box",
+    "type_name": "BoxFeature",
+    "warning": null
+  }
+]

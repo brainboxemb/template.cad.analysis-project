@@ -1,0 +1,24 @@
+{
+  "commands": [
+    {
+      "command": "document.revision",
+      "params": {}
+    },
+    {
+      "command": "document.inspect",
+      "params": {
+        "measure": true,
+        "sketch_counts": true,
+        "timeline": "summary"
+      }
+    },
+    {
+      "command": "parameters.list",
+      "params": {}
+    },
+    {
+      "command": "component.list",
+      "params": {}
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "items": {
+    "analysis/example": {
+      "engine": "scons",
+      "engine_schema": 6,
+      "final_bundle_sha256": "3a38d7fe7689047d6f5ef76e983115ede2f5ab5f23aae27268b2d764d702e389",
+      "final_step": "report",
+      "final_target_spec_digest": "0253901abcee24ac7a365a5b20d463074058c40c1ac267ce2ed7530c50bbcd86",
+      "item_id": "analysis-example",
+      "outputs": [
+        "capture",
+        "preview",
+        "report",
+        "source"
+      ],
+      "source_commit": "c200abbdfe38001a945fb43fcc9a92cfe42cc537"
+    },
+    "modules/analyzer-package": {
+      "engine": "scons",
+      "engine_schema": 6,
+      "final_bundle_sha256": "f55240fdaea1498c47b00d5e145b6c51893007b4a50f10c0bdf3e4527babf207",
+      "final_step": "wheel",
+      "final_target_spec_digest": "eec1f963ddb60abd6844ac6683b8a9e92340b581a598878dfd2f33d8667ab60c",
+      "item_id": "analyzer-package",
+      "outputs": [
+        "dist"
+      ],
+      "source_commit": "c200abbdfe38001a945fb43fcc9a92cfe42cc537"
+    }
+  },
+  "schema": 1,
+  "scope": "main",
+  "source_commit": "c200abbdfe38001a945fb43fcc9a92cfe42cc537"
+}

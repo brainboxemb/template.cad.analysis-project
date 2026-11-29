@@ -1,0 +1,31 @@
+{
+  "action_executed": true,
+  "action_type": "command",
+  "active_dependent_config_digests": {},
+  "active_dependents": [],
+  "bundle_sha256": "98c935950901259192a77fddb2e140093835bad14daead80e564d78950dda2c3",
+  "duration_seconds": 1.019,
+  "engine": "scons",
+  "engine_schema": 6,
+  "error": null,
+  "exit_code": 0,
+  "finished_at": "2026-11-29T12:32:05.627Z",
+  "item": "analysis-example",
+  "outcome": "BUILT",
+  "output_state": "UNCHANGED",
+  "outputs": {
+    "preview": {
+      "kind": "directory",
+      "mode": 493,
+      "sha256": "c7aeef2cedaec18d412caa32b399dd594d916d45a5558bc0e384a2708ae2c783"
+    }
+  },
+  "run_finished_at": "2026-11-29T12:32:06.032Z",
+  "run_started_at": "2026-11-29T12:31:47.275Z",
+  "schema": 6,
+  "started_at": "2026-11-29T12:32:04.610Z",
+  "status": "pass",
+  "step": "preview",
+  "target_spec_digest": "77498e46bfe49d370b7cdd104bc66e00cc81996032a397fccd4056ba84e77647",
+  "timeout_seconds": 600
+}

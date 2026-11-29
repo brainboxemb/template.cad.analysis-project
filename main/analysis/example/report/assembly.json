@@ -1,0 +1,179 @@
+{
+  "schema": "assembly/0.1",
+  "definitions": [
+    {
+      "id": 0,
+      "name": "model",
+      "parent": null,
+      "bodies": [],
+      "features": [],
+      "sketches": [],
+      "construction": []
+    },
+    {
+      "id": 1,
+      "name": "Module",
+      "parent": 0,
+      "bodies": [],
+      "features": [],
+      "sketches": [],
+      "construction": []
+    },
+    {
+      "id": 3,
+      "name": "Block",
+      "parent": 1,
+      "bodies": [
+        "Block body"
+      ],
+      "features": [
+        "Block solid"
+      ],
+      "sketches": [],
+      "construction": []
+    }
+  ],
+  "placements": [
+    {
+      "id": 2,
+      "name": "Module:1",
+      "parent": 0,
+      "component": 1,
+      "grounded": false,
+      "local_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Block:1",
+      "parent": 1,
+      "component": 3,
+      "grounded": false,
+      "local_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "world_paths": [
+    {
+      "path": [
+        2
+      ],
+      "component": 1,
+      "occurrence": 2,
+      "name": "Module:1",
+      "world_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "path": [
+        2,
+        4
+      ],
+      "component": 3,
+      "occurrence": 4,
+      "name": "Block:1",
+      "world_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "matrix_convention": "row-major, column vectors, translation in last column",
+  "evidence": [
+    3
+  ]
+}
