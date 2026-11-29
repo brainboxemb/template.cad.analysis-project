@@ -29,34 +29,12 @@ jobs:
         with:
           hugo-version: "0.169.0"
           extended: true
-      - run: |
-          python -m pip install PyYAML==6.0.2
-          python modules/analyzer-package/build.py --out build/wheel
-          python -m pip install --no-deps build/wheel/*.whl
-          python -m unittest discover -s modules/analyzer -p 'test_*.py' -v
-      - name: Analyze enabled saved designs
-        run: |
-          image=ghcr.io/brainboxemb/cad-solidcraft:v0.3.8
-          docker pull "$image"
-          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e SOURCE_REF="$GITHUB_SHA" \
-            -v "$PWD:/project:ro" -v "$PWD/build:/output" -w /tmp "$image" \
-            sh -ec 'python -m pip install --no-index --no-deps --target /tmp/analyzer /output/wheel/*.whl; python -m pip install --target /tmp/analyzer PyYAML==6.0.2; PYTHONPATH=/tmp/analyzer python /project/modules/analyzer/build.py /project --out /output/site-source --source-ref "$SOURCE_REF"'
-      - name: Verify generated presentation
-        run: |
-          hugo --source build/site-source --destination "$PWD/build/site" --baseURL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
-          python - <<'PY'
-          import json, hashlib
-          from pathlib import Path
-          site = Path("build/site")
-          for row in json.loads((site / "data/project.json").read_text())["analyses"]:
-              owner, revision = row["analysis"], row["revision"]
-              data = site / "data" / owner / revision
-              assert hashlib.sha256((data / "model.sc").read_bytes()).hexdigest() == row["sha256"]
-              assert (data / "preview.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
-              html = (site / "analysis" / owner / revision / "index.html").read_text()
-              assert "Feature history" in html and "Modeling hints" in html
-          print("ANALYSIS_SITE_VERIFIED")
-          PY
+      - name: Install external toolchain
+        run: python modules/pipeline/setup.py
+      - name: Run native analysis
+        run: python modules/pipeline/analyze.py
+      - name: Render and validate preview
+        run: python modules/pages/render.py build/site-source build/site --verify
       - uses: actions/upload-artifact@v7
         with:
           name: analysis-source
@@ -89,7 +67,7 @@ jobs:
           name: analysis-source
           path: generated
       - name: Reject stale source
-        run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+        run: python modules/pages/guard.py
       - name: Publish accepted analysis output
         uses: peaceiris/actions-gh-pages@v4
         with:
@@ -99,12 +77,9 @@ jobs:
           destination_dir: main
           enable_jekyll: true
       - name: Render offline Pages from accepted evidence
-        run: |
-          commit=$(git ls-remote origin refs/heads/build | cut -f1)
-          python modules/pages/prepare.py generated --out pages-source --repository "$GITHUB_REPOSITORY" --build-commit "$commit"
-          hugo --source pages-source --destination "$PWD/generated-pages" --baseURL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
-          test -f generated-pages/index.html
-          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+        run: python modules/pages/publish.py generated generated-pages
+      - name: Reject stale source before deployment
+        run: python modules/pages/guard.py
       - name: Publish Pages
         uses: peaceiris/actions-gh-pages@v4
         with:

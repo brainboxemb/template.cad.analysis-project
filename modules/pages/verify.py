@@ -1,0 +1,35 @@
+"""Validate published native identity, revision metadata and rendered reports."""
+import hashlib
+import json
+from pathlib import Path
+import yaml
+
+
+def verify(site: Path, project: Path):
+    rows = json.loads((site / "data/project.json").read_text())["analyses"]
+    for row in rows:
+        owner, revision = row["analysis"], row["revision"]
+        data = site / "data" / owner / revision
+        raw = (data / "model.sc").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != row["sha256"]:
+            raise ValueError(f"Native hash mismatch: {data}")
+        original = project / "models" / owner / "revisions" / (revision + ".sc")
+        if original.read_bytes() != raw:
+            raise ValueError(f"Native source mismatch: {original}")
+        if not (data / "preview.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError(f"Invalid native preview: {data}")
+        html = (site / "analysis" / owner / revision / "index.html").read_text()
+        register = yaml.safe_load((site / "data" / owner / "revision.yml").read_text())["revisions"]
+        metadata = next(r for r in register if r["id"] == revision)
+        if row["revision_metadata"] != metadata:
+            raise ValueError(f"Revision metadata mismatch: {data}")
+        if not all(s in html for s in ("Feature history", "Modeling hints", "Recorded revision information", "Download complete revision register")):
+            raise ValueError(f"Missing report sections: {data}")
+        if metadata["summary"] not in (data / "report/design-context.md").read_text():
+            # The register renderer escapes Markdown table cells; use exact metadata separately.
+            from html import escape
+            if escape(metadata["summary"], quote=False).replace("|", "&#124;").replace("\n", " ").replace("\r", " ") not in (data / "report/design-context.md").read_text():
+                raise ValueError(f"Missing design context metadata: {data}")
+        if "Revision history" not in (site / "analysis" / owner / "index.html").read_text():
+            raise ValueError(f"Missing model history: {owner}")
+    print("ANALYSIS_SITE_VERIFIED", len(rows), flush=True)

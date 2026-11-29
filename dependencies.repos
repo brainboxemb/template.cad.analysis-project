@@ -1,0 +1,6 @@
+# Exact qualified analyzer candidate; update only through a validated PR.
+repositories:
+  analyzer:
+    type: git
+    url: https://github.com/brainboxemb/tool.cad.analyzer.git
+    version: ec7251c2536feb20609371eaefdeda722c77c45b
