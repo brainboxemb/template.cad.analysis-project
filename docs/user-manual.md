@@ -23,6 +23,7 @@ Save the actual native SolidCraft file. Configure analysis.yml:
 enabled: true
 title: My model
 description: Design purpose
+step_previews: false
 ~~~
 
 Set enabled: false to omit that owner from the next build. Its revision administration must still be valid.
@@ -63,4 +64,4 @@ View build/site/index.html through a local static server or download the analysi
 
 ## 5. Interpret results
 
-Revision descriptions record human intent; the analyzer measures native changes. A feature ID is not a permanent identity across unrelated files. Review warnings, omitted fields and unsupported sketch curves. A report is not geometric equivalence certification. Timeline step screenshots are planned as an optional analyzer capability; the current version has final native previews and sketch diagrams, not all intermediate screenshots.
+Revision descriptions record human intent; the analyzer measures native changes. A feature ID is not a permanent identity across unrelated files. Review warnings, omitted fields and unsupported sketch curves. A report is not geometric equivalence certification. Set step_previews: true in analysis.yml to generate native timeline views for every step of each saved checkpoint. Default is false. The feature overview links the regenerated timeline images; they show the model rolled to each feature, not the original editing session. Sketch-only states may show outlines rather than solids; rolled-back entries are identified without advancing beyond the saved marker. Native images are auto-fit per step. The extra render work increases build time; start with small designs. PNGs and a step manifest remain on build, not gh-pages.

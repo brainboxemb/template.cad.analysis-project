@@ -22,10 +22,11 @@ def select(project, target):
             raise ValueError(f"Symlink owner: {owner}")
         config = owner / "analysis.yml"
         data = yaml.safe_load(config.read_text(encoding="utf-8")) if config.exists() else {}
-        if not isinstance(data, dict) or set(data) - {"enabled", "title", "description"}:
+        if not isinstance(data, dict) or set(data) - {"enabled", "title", "description", "step_previews"}:
             raise ValueError(f"Invalid analysis settings: {config}")
-        if type(data.get("enabled", True)) is not bool:
-            raise ValueError(f"enabled must be true or false: {config}")
+        for flag, default in (("enabled", True), ("step_previews", False)):
+            if type(data.get(flag, default)) is not bool:
+                raise ValueError(f"{flag} must be true or false: {config}")
         if any(not isinstance(data[k], str) for k in ("title", "description") if k in data):
             raise ValueError(f"Expected text metadata: {config}")
         register = load_register(owner)
@@ -55,7 +56,9 @@ def run(project, out, ref):
     stage = out.parent / "selected"
     metadata = select(project, stage)
     if metadata:
-        build_project(stage, out, source_ref=ref)
+        build_project(stage, out, source_ref=ref,
+                      step_previews=[owner for owner, config in metadata.items()
+                                     if config.get("step_previews", False)])
         registers = {owner: config["revisions"] for owner, config in metadata.items()}
         for owner, config in metadata.items():
             index = out / "content" / "analysis" / owner / "_index.md"
