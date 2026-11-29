@@ -30,6 +30,24 @@ def verify(site: Path, project: Path):
             from html import escape
             if escape(metadata["summary"], quote=False).replace("|", "&#124;").replace("\n", " ").replace("\r", " ") not in (data / "report/design-context.md").read_text():
                 raise ValueError(f"Missing design context metadata: {data}")
+        settings = project / "models" / owner / "analysis.yml"
+        enabled = yaml.safe_load(settings.read_text()).get("step_previews", False) if settings.exists() else False
+        steps_path = data / "steps/manifest.json"
+        if enabled != steps_path.is_file():
+            raise ValueError(f"Timeline preview option mismatch: {data}")
+        if enabled:
+            steps = json.loads(steps_path.read_text())
+            if steps["source_sha256"] != row["sha256"] or not steps["source_unchanged"]:
+                raise ValueError(f"Timeline preview source mismatch: {data}")
+            if len(steps["steps"]) != row["features"]:
+                raise ValueError(f"Timeline coverage mismatch: {data}")
+            for step in steps["steps"]:
+                if step["image"]:
+                    image = (data / "steps" / step["image"]).read_bytes()
+                    if not image.startswith(b"\x89PNG\r\n\x1a\n") or hashlib.sha256(image).hexdigest() != step["image_sha256"] or step["image"] not in html:
+                        raise ValueError(f"Invalid timeline preview: {step}")
+            if "Native timeline step views" not in html or list((data / "steps").glob("*.sc")):
+                raise ValueError(f"Missing timeline presentation or unexpected intermediates: {data}")
         if "Revision history" not in (site / "analysis" / owner / "index.html").read_text():
             raise ValueError(f"Missing model history: {owner}")
     print("ANALYSIS_SITE_VERIFIED", len(rows), flush=True)

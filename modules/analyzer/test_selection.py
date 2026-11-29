@@ -38,3 +38,20 @@ class SelectionTest(unittest.TestCase):
             register(revisions.parent, ["001-base", "002-cut"])
             select(root, root / "selected")
             self.assertEqual(len(list((root / "selected/analysis/plate/revisions").glob("*.sc"))), 2)
+
+
+    def test_step_previews_are_opt_in(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            owner = root / "models/plate"
+            (owner / "revisions").mkdir(parents=True)
+            (owner / "revisions/001-base.sc").write_bytes(b"fixture")
+            register(owner, ["001-base"])
+            result = select(root, root / "selected-default")
+            self.assertFalse(result["plate"].get("step_previews", False))
+            (owner / "analysis.yml").write_text("step_previews: true\n")
+            result = select(root, root / "selected-enabled")
+            self.assertTrue(result["plate"]["step_previews"])
+            (owner / "analysis.yml").write_text("step_previews: maybe\n")
+            with self.assertRaisesRegex(ValueError, "step_previews"):
+                select(root, root / "selected-invalid")
