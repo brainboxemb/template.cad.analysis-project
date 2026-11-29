@@ -1,0 +1,15 @@
+schema: 1
+steps:
+  - id: capture
+    inputs:
+      item: [model.sc]
+    run: 'python "$CAD_CI_BUILDER_PATH/run.py" capture'
+    outputs: [source, capture]
+  - id: preview
+    inputs:
+      item: [analysis.yml]
+    run: 'python "$CAD_CI_BUILDER_PATH/run.py" preview'
+    outputs: [preview]
+  - id: report
+    run: 'python "$CAD_CI_BUILDER_PATH/run.py" report'
+    outputs: [report]

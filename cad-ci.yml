@@ -1,0 +1,20 @@
+schema: 1
+defaults:
+  timeout_seconds: 600
+
+variables:
+  SOLIDCRAFT_IMAGE: "ghcr.io/brainboxemb/cad-solidcraft:v0.3.8"
+
+items:
+  - modules/analyzer-package
+  - analysis/**/*
+
+builders:
+  analyzer-package: modules/analyzer-package
+  analyzer: modules/analyzer
+  pages: modules/pages
+
+publication:
+  pages:
+    builder: pages
+    output: site
