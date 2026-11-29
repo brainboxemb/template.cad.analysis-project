@@ -1,6 +1,6 @@
 {
   "schema": "project/0.1",
-  "source_ref": "b92ed4e7c2a80568d5a284736d6d253156cbd1ca",
+  "source_ref": "2dea0c03936684d5dd6264edb749b15599f6e728",
   "analyses": [
     {
       "analysis": "example",
@@ -11,6 +11,10 @@
       "sketches": 0,
       "hints": 0,
       "inspection_batches": 2,
+      "step_previews": {
+        "count": 1,
+        "images": 1
+      },
       "revision_metadata": {
         "id": "001-baseline",
         "parent": null,

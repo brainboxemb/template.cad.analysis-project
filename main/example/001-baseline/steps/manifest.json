@@ -1,0 +1,23 @@
+{
+  "schema": "step-previews/1",
+  "source_sha256": "3c20774ab06c65c07a21863218268fac0113ded6a06c86264d65295808ab26d7",
+  "saved_marker": 1,
+  "source_unchanged": true,
+  "steps": [
+    {
+      "step": 1,
+      "feature_id": 5,
+      "name": "Block solid",
+      "state": "active",
+      "image": "step-001-feature-5.png",
+      "bodies": 1,
+      "body_volumes_mm3": [
+        48.0
+      ],
+      "marker": 1,
+      "checkpoint_sha256": "c95a23639497a78f776bff40a2f3ffa92f132c8f772eae60c19b514c54d5d6ab",
+      "image_sha256": "3ec6a390a2e5a268a56ab7cb2426c1e7365c383210c8b63f8c2d79871a49f919"
+    }
+  ],
+  "camera": "Native snapshot auto-fit per prefix; not a fixed comparison camera"
+}

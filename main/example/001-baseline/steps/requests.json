@@ -1,0 +1,24 @@
+{
+  "commands": [
+    {
+      "command": "timeline.roll_to",
+      "params": {
+        "position": 1
+      }
+    },
+    {
+      "command": "document.inspect",
+      "params": {
+        "measure": true,
+        "timeline": "summary"
+      }
+    },
+    {
+      "command": "file.save_as",
+      "params": {
+        "path": "/tmp/cad-prefix-i1faldb3/step-001.sc",
+        "cache": true
+      }
+    }
+  ]
+}
