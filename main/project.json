@@ -1,6 +1,6 @@
 {
   "schema": "project/0.1",
-  "source_ref": "9167e4a8be1689a2dc7902cf208738d5fc0cac0c",
+  "source_ref": "360003174837443b01cc8b954e49b3aee14ca751",
   "analyses": [
     {
       "analysis": "example",
@@ -22,5 +22,12 @@
         "summary": "Register the existing native template example as a baseline."
       }
     }
-  ]
+  ],
+  "runtime": {
+    "solidcraft": {
+      "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.8",
+      "version": "0.50.0",
+      "observed": "solidcraft-cli 0.50.0"
+    }
+  }
 }
