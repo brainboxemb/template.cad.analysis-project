@@ -1,0 +1,5 @@
+repository: brainboxemb/tool.cad.analyzer
+commit: ab39bd10a4953ee621314b16f4b405f369f96a79
+version: "0.0.1"
+subdirectory: "."
+status: candidate
