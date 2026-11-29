@@ -19,14 +19,14 @@ For a model change, update that owner's native checkpoint and revision.yml in th
 
 ## External software
 
-dependencies.repos contains the exact analyzer Git commit. modules/analyzer-package/dependency.yml records expected wheel version/layout. Update the pin only after native qualification. Use vcs2l to import into ext/. Check the external checkout for local edits before reconciling; do not silently discard them. Build the wheel and verify metadata. CI starts clean; local runs use the same Python entry points. The pinned runtime image is defined in modules/pipeline/analyze.py. Do not use moving main as a dependency.
+dependencies.repos contains the exact analyzer Git commit. modules/analyzer-package/dependency.yml records expected wheel version/layout. Update the pin only after native qualification. Use vcs2l to import into ext/. Check the external checkout for local edits before reconciling; do not silently discard them. Build the wheel and verify metadata. CI starts clean; local runs use the same Python entry points. The pinned native image and expected SolidCraft version are configured in root runtime.yml. The pipeline validates the exact released image tag, compares the expected version to the installed analyzer's supported version, and invokes the analyzer's native CLI version check before inspection. The verified runtime is included in project.json. Update a compatible pair in a PR; a runtime change does not automatically make a new engine supported. Do not use moving main as a dependency.
 
 ## Pipeline
 
 The GitHub workflow declares triggers, runner setup, artifact transfers, job dependencies and branch publication. Executable logic belongs in modules/:
 
 - pipeline/setup.py: dependencies and offline tests.
-- pipeline/analyze.py and native.py: native container invocation and installed wheel.
+- pipeline/analyze.py, native.py and runtime.py: native container invocation, installed wheel and runtime selection/compatibility checks.
 - analyzer/build.py and revisions.py: select models, validate register, call public analyzer and attach revision metadata.
 - pages/render.py and verify.py: Hugo rendering and preview checks.
 - pages/prepare.py, publish.py and guard.py: offline publication using the accepted build commit and stale-source checks.
