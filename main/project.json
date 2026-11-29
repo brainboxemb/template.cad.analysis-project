@@ -1,0 +1,16 @@
+{
+  "schema": "project/0.1",
+  "source_ref": "7e0084396030d5ea7646b215665ca50ff2191e24",
+  "analyses": [
+    {
+      "analysis": "example",
+      "revision": "model",
+      "input": "analysis/example/model.sc",
+      "sha256": "3c20774ab06c65c07a21863218268fac0113ded6a06c86264d65295808ab26d7",
+      "features": 1,
+      "sketches": 0,
+      "hints": 0,
+      "inspection_batches": 2
+    }
+  ]
+}
