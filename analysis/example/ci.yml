@@ -1,3 +1,0 @@
-id: analysis-example
-builder: analyzer
-needs: [analyzer-package]
