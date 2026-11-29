@@ -1,7 +1,7 @@
 [
   {
-    "document_id": "431d0d7ae03a1b0505bbeb0a437f9125-2",
-    "revision": 3509612001038730
+    "document_id": "40b251f81e2ded633ce42567ea3b4818-2",
+    "revision": 780748451814869
   },
   {
     "active_sketch": null,
@@ -61,7 +61,7 @@
         "value": 10.0
       }
     ],
-    "path": "/output/site-source/static/data/example/model/model.sc",
+    "path": "/output/site-source/static/data/example/001-baseline/model.sc",
     "redo": 0,
     "revision": 1,
     "selection": [],

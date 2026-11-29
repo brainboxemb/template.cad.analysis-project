@@ -1,16 +1,22 @@
 {
   "schema": "project/0.1",
-  "source_ref": "7e0084396030d5ea7646b215665ca50ff2191e24",
+  "source_ref": "b92ed4e7c2a80568d5a284736d6d253156cbd1ca",
   "analyses": [
     {
       "analysis": "example",
-      "revision": "model",
-      "input": "analysis/example/model.sc",
+      "revision": "001-baseline",
+      "input": "analysis/example/revisions/001-baseline.sc",
       "sha256": "3c20774ab06c65c07a21863218268fac0113ded6a06c86264d65295808ab26d7",
       "features": 1,
       "sketches": 0,
       "hints": 0,
-      "inspection_batches": 2
+      "inspection_batches": 2,
+      "revision_metadata": {
+        "id": "001-baseline",
+        "parent": null,
+        "date": "2026-11-29",
+        "summary": "Register the existing native template example as a baseline."
+      }
     }
   ]
 }
