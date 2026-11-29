@@ -19,11 +19,13 @@ installed analyzer dependency, durable build/main and offline Hugo/Hextra Pages.
 Keep Python integration under modules/; no project-specific code in analysis/.
 Live monitoring is phase 2 and is not template scope.
 
-Bootstrap PR #2 passed shared CAD-CI PR run 46260626758: four targets built
-(wheel, native capture, native preview, offline report). The analyzer pin is
-candidate ab39bd10, version 0.0.1, not a released package. Next qualify stable
-durable output and Pages, then independent checkpoint add/edit/delete/no-op,
-configuration and dependency changes, and actual cache behavior. Do not promote
+Bootstrap PR #2 merged as c200abbd. Stable CI 46262740477 passed: wheel,
+native capture, preview, offline report and durable Hugo/Hextra publication.
+Generated refs: build@274bb18f, gh-pages@ce6d832f. Pages is not enabled yet;
+select gh-pages / (root) in repository settings. The analyzer pin is candidate
+ab39bd10, version 0.0.1, not a released package. Next verify no-op durable
+selection, then independent checkpoint add/edit/delete, configuration and
+dependency changes, and actual cache behavior. Do not promote
 the template to a real consumer before these gates and the released package pin
 are qualified. Keep generic gaps with the owning repositories.
 ```
