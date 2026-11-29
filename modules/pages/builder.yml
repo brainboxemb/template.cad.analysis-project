@@ -1,5 +1,0 @@
-schema: 1
-steps:
-  - id: render
-    run: 'python "$CAD_CI_BUILDER_PATH/render.py"'
-    outputs: [site]
