@@ -6,6 +6,7 @@ import shutil
 
 import yaml
 from cad_analyzer.project import build_project, page
+from cad_analyzer.downloads import package_analysis
 from revisions import load_register, history_table, publish_register, attach_manifest
 
 def select(project, target):
@@ -67,6 +68,8 @@ def run(project, out, ref):
             description = config.get("description", "")
             page(index, title, description + "\n\n" + history_table(config["revisions"]) + body)
             publish_register(out, owner, config["revisions"])
+            for row in config["revisions"]:
+                package_analysis(out / "static/data" / owner / row["id"])
         attach_manifest(out, registers)
     else:
         import cad_analyzer

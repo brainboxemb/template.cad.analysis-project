@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import yaml
+from zipfile import ZipFile
 
 
 def verify(site: Path, project: Path):
@@ -30,6 +31,11 @@ def verify(site: Path, project: Path):
             from html import escape
             if escape(metadata["summary"], quote=False).replace("|", "&#124;").replace("\n", " ").replace("\r", " ") not in (data / "report/design-context.md").read_text():
                 raise ValueError(f"Missing design context metadata: {data}")
+        if not all(s in html for s in ("Download complete analysis (.zip)", "Download analysis (.md)", "Download AI reconstruction context (.md)")):
+            raise ValueError(f"Missing prominent download links: {data}")
+        with ZipFile(data / "analysis.zip") as archive:
+            if archive.testzip() is not None or archive.read("report/design-context.md") != (data / "report/design-context.md").read_bytes() or archive.read("report/report.md") != (data / "report/report.md").read_bytes() or archive.read("revision.yml") != (data.parent / "revision.yml").read_bytes():
+                raise ValueError(f"Archive differs from accepted revision reports: {data}")
         settings = project / "models" / owner / "analysis.yml"
         enabled = yaml.safe_load(settings.read_text()).get("step_previews", False) if settings.exists() else False
         steps_path = data / "steps/manifest.json"
@@ -37,6 +43,9 @@ def verify(site: Path, project: Path):
             raise ValueError(f"Timeline preview option mismatch: {data}")
         if enabled:
             steps = json.loads(steps_path.read_text())
+            gallery_html = (site / "analysis" / owner / f"{revision}-steps" / "index.html").read_text()
+            if html.index("data-hextra-search-id=\"native-timeline-step-views\"") > html.index("data-hextra-search-id=\"design-overview\""):
+                raise ValueError(f"Timeline gallery not visible before report: {data}")
             if steps["source_sha256"] != row["sha256"] or not steps["source_unchanged"]:
                 raise ValueError(f"Timeline preview source mismatch: {data}")
             if len(steps["steps"]) != row["features"]:
@@ -44,7 +53,7 @@ def verify(site: Path, project: Path):
             for step in steps["steps"]:
                 if step["image"]:
                     image = (data / "steps" / step["image"]).read_bytes()
-                    if not image.startswith(b"\x89PNG\r\n\x1a\n") or hashlib.sha256(image).hexdigest() != step["image_sha256"] or step["image"] not in html:
+                    if not image.startswith(b"\x89PNG\r\n\x1a\n") or hashlib.sha256(image).hexdigest() != step["image_sha256"] or step["image"] not in html or step["image"] not in gallery_html:
                         raise ValueError(f"Invalid timeline preview: {step}")
             if "Native timeline step views" not in html or list((data / "steps").glob("*.sc")):
                 raise ValueError(f"Missing timeline presentation or unexpected intermediates: {data}")
