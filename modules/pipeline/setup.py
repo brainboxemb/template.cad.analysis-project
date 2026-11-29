@@ -14,7 +14,8 @@ def main():
     run(sys.executable, "modules/analyzer-package/build.py", "--out", "build/wheel")
     wheel, = (root / "build/wheel").glob("*.whl")
     run(sys.executable, "-m", "pip", "install", "--no-deps", str(wheel))
-    run(sys.executable, "-m", "unittest", "discover", "-s", "modules/analyzer", "-p", "test_*.py", "-v")
+    for suite in ("modules/analyzer", "modules/pipeline"):
+        run(sys.executable, "-m", "unittest", "discover", "-s", suite, "-p", "test_*.py", "-v")
 
 
 if __name__ == "__main__":
