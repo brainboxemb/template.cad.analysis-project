@@ -40,3 +40,5 @@ Use offline tests for owner selection and revision validation. Native engine beh
 ## Timeline previews
 
 The analyzer owns optional native step views (issue #16 / PR #17). Its qualified candidate produced all 12 Wall Hook images and matched final measured volume without altering the input. The consumer passes enabled owner IDs from analysis.yml step_previews (default false). Each active saved-history prefix is rolled and saved in a disposable session, then rendered; no intermediate native files are published. Empty/sketch-only states and suppressed/rolled-back entries are explicitly identified. Images and manifest are under build/main/<owner>/<revision>/steps/; generated site links them by immutable build commit. Qualify larger assemblies separately. No source-specific screenshot code in this template.
+
+The analyzer owns the reading layout, compact timeline gallery and portable analysis archive. The consumer calls its package_analysis API again after attaching the revision register, so downloaded files match the published reports. All archives and PNGs stay on the build branch; Pages contains presentation and immutable links only.
