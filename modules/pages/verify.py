@@ -50,6 +50,7 @@ def verify(site: Path, project: Path):
         settings = project / "models" / owner / "analysis.yml"
         config = yaml.safe_load(settings.read_text()) if settings.exists() else {}
         _verify_reproduction(site, data, row, html, config.get("forge_reproduction", False))
+        _verify_parameter_review(site, data, row, config.get("forge_reproduction", False))
         enabled = config.get("step_previews", False)
         steps_path = data / "steps/manifest.json"
         if enabled != steps_path.is_file():
@@ -127,3 +128,59 @@ def _verify_reproduction(site, data, row, html, enabled):
             if status != expected:
                 raise ValueError(f"Incorrect combined reproduction status: {data}")
     print("FORGE_REPRODUCTION", owner, revision, status, flush=True)
+
+
+def _verify_parameter_review(site, data, row, enabled):
+    root = data / "reproduction/parametric"
+    manifest = root / "review.json"
+    if enabled != manifest.is_file():
+        raise ValueError(f"Automatic parameter review evidence mismatch: {data}")
+    if not enabled:
+        if "forge_parameter_review" in row:
+            raise ValueError(f"Unexpected parameter review status: {data}")
+        return
+    result = json.loads(manifest.read_text())
+    status = result["status"]
+    if (result["schema"] != "forge-parameter-review/1"
+            or result["source_sha256"] != row["sha256"]
+            or result["source_unchanged"] is not True
+            or status not in {"pass", "different", "unsupported", "blocked", "no_candidate"}
+            or status != row["forge_parameter_review"]):
+        raise ValueError(f"Invalid parameter review evidence: {data}")
+    owner, revision = row["analysis"], row["revision"]
+    detail = (site / "analysis" / owner / f"{revision}-reproduction/index.html").read_text()
+    if "Parametric review candidate" not in detail or "parametric/review.json" not in detail:
+        raise ValueError(f"Missing parameter review presentation: {data}")
+    with ZipFile(data / "analysis.zip") as archive:
+        if archive.read("reproduction/parametric/review.json") != manifest.read_bytes():
+            raise ValueError(f"Parameter review archive mismatch: {data}")
+        if status == "no_candidate":
+            if result["proposals"] or (root / "default").exists() or (root / "edit").exists():
+                raise ValueError(f"Unexpected native candidate for no_candidate: {data}")
+        if status == "pass":
+            default, edit = result["default_reproduction"], result["edit"]
+            proposal = result["proposal"]
+            if (row["forge_reproduction"] != "pass"
+                    or default["status"] != "pass" or default["surface_status"] != "pass"
+                    or default["source_sha256"] != row["sha256"]
+                    or proposal not in result["proposals"]
+                    or edit["status"] != "pass" or not edit["checks"]
+                    or not all(value is True for value in edit["checks"].values())
+                    or len(edit["observed_radii_mm"]) != len(proposal["feature_ids"])
+                    or not math.isclose(edit["new_diameter_mm"] - edit["old_diameter_mm"],
+                                        result["test_delta_mm"], rel_tol=0, abs_tol=1e-8)
+                    or not all(math.isclose(v, edit["new_diameter_mm"] / 2, rel_tol=0, abs_tol=1e-8)
+                               for v in edit["observed_radii_mm"])):
+                raise ValueError(f"Invalid passing parameter review: {data}")
+            if default["candidate_sha256"] != hashlib.sha256((root / "default/model.sc").read_bytes()).hexdigest():
+                raise ValueError(f"Parameter review candidate identity mismatch: {data}")
+            if "Controlled diameter edit" not in detail:
+                raise ValueError(f"Missing controlled edit presentation: {data}")
+            for part in ("default", "edit"):
+                for name in ("model.py", "preview.png"):
+                    asset = part + "/" + name
+                    if archive.read("reproduction/parametric/" + asset) != (root / asset).read_bytes() or "parametric/" + asset not in detail:
+                        raise ValueError(f"Parameter review asset mismatch: {asset}")
+                if not (root / part / "model.sc").is_file() or f"parametric/{part}/model.sc" not in detail:
+                    raise ValueError(f"Missing native review download: {part}")
+    print("FORGE_PARAMETER_REVIEW", owner, revision, status, flush=True)
