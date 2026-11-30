@@ -154,29 +154,65 @@ def _verify_parameter_review(site, data, row, enabled):
     with ZipFile(data / "analysis.zip") as archive:
         if archive.read("reproduction/parametric/review.json") != manifest.read_bytes():
             raise ValueError(f"Parameter review archive mismatch: {data}")
+        series = result.get("profile_series", [])
         if status == "no_candidate":
-            if result["proposals"] or (root / "default").exists() or (root / "edit").exists():
+            if (result["proposals"] or series or (root / "default").exists()
+                    or (root / "edit").exists() or (root / "edits").exists()):
                 raise ValueError(f"Unexpected native candidate for no_candidate: {data}")
         if status == "pass":
-            default, edit = result["default_reproduction"], result["edit"]
-            proposal = result["proposal"]
+            default = result["default_reproduction"]
             if (row["forge_reproduction"] != "pass"
                     or default["status"] != "pass" or default["surface_status"] != "pass"
                     or default["source_sha256"] != row["sha256"]
-                    or proposal not in result["proposals"]
-                    or edit["status"] != "pass" or not edit["checks"]
-                    or not all(value is True for value in edit["checks"].values())
-                    or len(edit["observed_radii_mm"]) != len(proposal["feature_ids"])
-                    or not math.isclose(edit["new_diameter_mm"] - edit["old_diameter_mm"],
-                                        result["test_delta_mm"], rel_tol=0, abs_tol=1e-8)
-                    or not all(math.isclose(v, edit["new_diameter_mm"] / 2, rel_tol=0, abs_tol=1e-8)
-                               for v in edit["observed_radii_mm"])):
-                raise ValueError(f"Invalid passing parameter review: {data}")
-            if default["candidate_sha256"] != hashlib.sha256((root / "default/model.sc").read_bytes()).hexdigest():
-                raise ValueError(f"Parameter review candidate identity mismatch: {data}")
-            if "Controlled diameter edit" not in detail:
+                    or default["candidate_sha256"] != hashlib.sha256(
+                        (root / "default/model.sc").read_bytes()).hexdigest()):
+                raise ValueError(f"Invalid default candidate evidence: {data}")
+            families = result.get("selected_families")
+            if families is None:
+                families = [result["proposal"]]
+            trials = result.get("edit_trials")
+            if trials is None:
+                trials = [dict(result["edit"], parameter=families[0]["parameter"], path="edit")]
+            if len(families) != len(trials) or not (families or series):
+                raise ValueError(f"Incomplete improvement evidence: {data}")
+            parts = ["default"]
+            seen = set()
+            for index, (proposal, edit) in enumerate(zip(families, trials)):
+                name = proposal["parameter"]
+                part = "edit" if index == 0 else "edits/" + name
+                if (name in seen or proposal not in result["proposals"]
+                        or edit["parameter"] != name or edit["path"] != part
+                        or edit["status"] != "pass" or not edit["checks"]
+                        or not all(value is True for value in edit["checks"].values())
+                        or len(edit["observed_radii_mm"]) != len(proposal["feature_ids"])
+                        or not math.isclose(edit["old_diameter_mm"], proposal["default_mm"],
+                                            rel_tol=0, abs_tol=1e-8)
+                        or not math.isclose(edit["new_diameter_mm"] - edit["old_diameter_mm"],
+                                            result["test_delta_mm"], rel_tol=0, abs_tol=1e-8)
+                        or not all(math.isclose(v, edit["new_diameter_mm"] / 2,
+                                                rel_tol=0, abs_tol=1e-8)
+                                   for v in edit["observed_radii_mm"])):
+                    raise ValueError(f"Invalid independent parameter edit: {name}")
+                if "edit_trials" in result and edit["candidate_sha256"] != hashlib.sha256(
+                        (root / part / "model.sc").read_bytes()).hexdigest():
+                    raise ValueError(f"Edited model identity mismatch: {part}")
+                seen.add(name)
+                parts.append(part)
+            if trials and "Controlled diameter edit" not in detail:
                 raise ValueError(f"Missing controlled edit presentation: {data}")
-            for part in ("default", "edit"):
+            if series:
+                if (result["profile_default_geometry"] != "pass"
+                        or result["profile_edit_qualification"] != "not_tested"
+                        or result["candidate_lines"] >= result["baseline_lines"]
+                        or "Progressive profile compaction" not in detail):
+                    raise ValueError(f"Invalid progressive profile evidence: {data}")
+                for run in series:
+                    if (run["count"] < 3 or len(run["sketch_ids"]) != run["count"]
+                            or len(run["extrude_ids"]) != run["count"]
+                            or not 0 <= run["maximum_fit_residual_mm"] <= run["fit_tolerance_mm"]
+                            or run["fit_tolerance_mm"] != 1e-10):
+                        raise ValueError(f"Invalid affine profile evidence: {data}")
+            for part in parts:
                 for name in ("model.py", "preview.png"):
                     asset = part + "/" + name
                     if archive.read("reproduction/parametric/" + asset) != (root / asset).read_bytes() or "parametric/" + asset not in detail:
