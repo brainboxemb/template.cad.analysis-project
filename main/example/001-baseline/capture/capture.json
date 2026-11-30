@@ -9,7 +9,7 @@
   "request_count": 5,
   "inspection_runtime_starts": 2,
   "version_checks": 1,
-  "elapsed_seconds": 0.013565,
+  "elapsed_seconds": 0.010909,
   "batches": [
     {
       "requests": "requests.json",
