@@ -1,6 +1,7 @@
 """Validate published native identity, revision metadata and rendered reports."""
 import hashlib
 import json
+import math
 from pathlib import Path
 import yaml
 from zipfile import ZipFile
@@ -99,14 +100,30 @@ def _verify_reproduction(site, data, row, html, enabled):
         if archive.read("reproduction/reproduction.json") != manifest.read_bytes():
             raise ValueError(f"Reproduction archive mismatch: {data}")
         if status in {"pass", "different"}:
-            for filename in ("model.py", "comparison.json", "preview.png"):
+            for filename in ("model.py", "comparison.json", "preview.png", "surface.json"):
                 asset = root / filename
                 if archive.read("reproduction/" + filename) != asset.read_bytes():
                     raise ValueError(f"Reproduction archive asset mismatch: {asset}")
             if hashlib.sha256((root / "model.sc").read_bytes()).hexdigest() != result["candidate_sha256"]:
                 raise ValueError(f"Reproduced model identity mismatch: {data}")
-            if not all(name in detail for name in ("model.py", "model.sc", "preview.png", "comparison.json")):
+            if not all(name in detail for name in ("model.py", "model.sc", "preview.png", "comparison.json", "surface.json")):
                 raise ValueError(f"Missing reproduction downloads: {data}")
-            if status == "pass" and result["checks_passed"] != result["checks_total"]:
-                raise ValueError(f"Incorrect passing reproduction: {data}")
+            surface = json.loads((root / "surface.json").read_text())
+            if (surface["schema"] != "surface-comparison/1"
+                    or surface["source_export"]["source_sha256"] != row["sha256"]
+                    or surface["candidate_export"]["source_sha256"] != result["candidate_sha256"]
+                    or "Independent sampled surface verification" not in detail):
+                raise ValueError(f"Invalid surface evidence: {data}")
+            maximum = max(surface[key]["max_mm"] for key in
+                          ("source_to_candidate", "candidate_to_source"))
+            if (not math.isfinite(maximum) or maximum < 0
+                    or surface["tolerance_mm"] != 0.05
+                    or result["surface_max_mm"] != maximum
+                    or result["surface_status"] != surface["status"]
+                    or surface["status"] != ("pass" if maximum <= 0.05 else "different")):
+                raise ValueError(f"Inconsistent surface comparison: {data}")
+            expected = "pass" if (result["checks_passed"] == result["checks_total"]
+                                  and surface["status"] == "pass") else "different"
+            if status != expected:
+                raise ValueError(f"Incorrect combined reproduction status: {data}")
     print("FORGE_REPRODUCTION", owner, revision, status, flush=True)
