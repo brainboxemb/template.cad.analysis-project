@@ -13,6 +13,10 @@ def main():
                     "--no-deps", "--target", target, str(wheel)], check=True)
     subprocess.run([sys.executable, "-m", "pip", "install", "--target",
                     target, "PyYAML==6.0.2"], check=True)
+    optional_wheels = sorted(Path("/output/reproduction-wheels").glob("*.whl"))
+    if optional_wheels:
+        subprocess.run([sys.executable, "-m", "pip", "install", "--target",
+                        target, *map(str, optional_wheels)], check=True)
     sys.path.insert(0, target)
     from runtime import load_runtime, verify_engine
     from cad_analyzer.adapters.solidcraft import VERSION, check_version

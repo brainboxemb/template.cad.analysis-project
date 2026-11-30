@@ -3,4 +3,12 @@ repositories:
   analyzer:
     type: git
     url: https://github.com/brainboxemb/tool.cad.analyzer.git
-    version: fa37473c425fbb6cc19034f44948791be2776719
+    version: 9af885859edbaf0c993d97093e6d317692919331
+  forge:
+    type: git
+    url: https://github.com/brainboxemb/lib.py.solidcraft.forge.git
+    version: 82beae4090d6a94a808d44632fd99c5986f55fdb
+  verification:
+    type: git
+    url: https://github.com/brainboxemb/lib.py.cad.verification.git
+    version: c7c145b7be0c602724e8cca874ef29990baaad1e
