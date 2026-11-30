@@ -155,8 +155,9 @@ def _verify_parameter_review(site, data, row, enabled):
         if archive.read("reproduction/parametric/review.json") != manifest.read_bytes():
             raise ValueError(f"Parameter review archive mismatch: {data}")
         series = result.get("profile_series", [])
+        mirrors = result.get("mirrored_profiles", [])
         if status == "no_candidate":
-            if (result["proposals"] or series or (root / "default").exists()
+            if (result["proposals"] or series or mirrors or (root / "default").exists()
                     or (root / "edit").exists() or (root / "edits").exists()):
                 raise ValueError(f"Unexpected native candidate for no_candidate: {data}")
         if status == "pass":
@@ -173,7 +174,7 @@ def _verify_parameter_review(site, data, row, enabled):
             trials = result.get("edit_trials")
             if trials is None:
                 trials = [dict(result["edit"], parameter=families[0]["parameter"], path="edit")]
-            if len(families) != len(trials) or not (families or series):
+            if len(families) != len(trials) or not (families or series or mirrors):
                 raise ValueError(f"Incomplete improvement evidence: {data}")
             parts = ["default"]
             seen = set()
@@ -200,18 +201,22 @@ def _verify_parameter_review(site, data, row, enabled):
                 parts.append(part)
             if trials and "Controlled diameter edit" not in detail:
                 raise ValueError(f"Missing controlled edit presentation: {data}")
-            if series:
+            if series or mirrors:
                 if (result["profile_default_geometry"] != "pass"
                         or result["profile_edit_qualification"] != "not_tested"
-                        or result["candidate_lines"] >= result["baseline_lines"]
-                        or "Progressive profile compaction" not in detail):
+                        or result["candidate_lines"] >= result["baseline_lines"]):
                     raise ValueError(f"Invalid progressive profile evidence: {data}")
+            if series:
+                if "Progressive profile compaction" not in detail:
+                    raise ValueError(f"Missing progressive profile presentation: {data}")
                 for run in series:
                     if (run["count"] < 3 or len(run["sketch_ids"]) != run["count"]
                             or len(run["extrude_ids"]) != run["count"]
                             or not 0 <= run["maximum_fit_residual_mm"] <= run["fit_tolerance_mm"]
                             or run["fit_tolerance_mm"] != 1e-10):
                         raise ValueError(f"Invalid affine profile evidence: {data}")
+            if mirrors:
+                _verify_mirrors(mirrors, detail, data)
             for part in parts:
                 for name in ("model.py", "preview.png"):
                     asset = part + "/" + name
@@ -220,3 +225,26 @@ def _verify_parameter_review(site, data, row, enabled):
                 if not (root / part / "model.sc").is_file() or f"parametric/{part}/model.sc" not in detail:
                     raise ValueError(f"Missing native review download: {part}")
     print("FORGE_PARAMETER_REVIEW", owner, revision, status, flush=True)
+
+
+def _verify_mirrors(mirrors, detail, data):
+    if "Mirrored profile reuse" not in detail:
+        raise ValueError(f"Missing mirrored profile presentation: {data}")
+    for run in mirrors:
+        count = run["count"]
+        transforms = run["sign_transforms"]
+        if (type(count) is not int or not 3 <= count <= 4
+                or len(run["sketch_ids"]) != count
+                or len(set(run["sketch_ids"])) != count
+                or len(run["extrude_ids"]) != count
+                or len(set(run["extrude_ids"])) != count
+                or len(transforms) != count
+                or transforms[0] != [1, 1]
+                or any(not isinstance(signs, list) or len(signs) != 2
+                       or any(type(value) is not int or value not in (-1, 1)
+                              for value in signs) for signs in transforms)
+                or len({tuple(signs) for signs in transforms}) != count
+                or not 0 <= run["maximum_match_residual_mm"] <= run["match_tolerance_mm"]
+                or run["match_tolerance_mm"] != 1e-10
+                or run["source_lines_after"] >= run["source_lines_before"]):
+            raise ValueError(f"Invalid mirrored profile evidence: {data}")
