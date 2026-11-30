@@ -22,7 +22,7 @@ def main():
     wheel, = (root / "build/wheel").glob("*.whl")
     run(sys.executable, "-m", "pip", "install", "--no-deps", str(wheel))
     build_wheels(root)
-    for suite in ("modules/analyzer", "modules/pipeline"):
+    for suite in ("modules/analyzer", "modules/pipeline", "modules/pages"):
         run(sys.executable, "-m", "unittest", "discover", "-s", suite, "-p", "test_*.py", "-v")
 
 
