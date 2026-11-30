@@ -76,6 +76,16 @@ Typed references only; shared body names and adjacent operations are not proof o
 
 No explicit references recognized.
 
+## Repeated design structures
+
+Observed geometric similarities are candidates for shared parameters or patterns, not recovered design intent.
+
+No repeated families recognized in the captured scope.
+
+
+Skipped eligible operations: 0.
+Measured candidate families only; no inferred intent or geometry equivalence. Axis-aligned runs only; rotations, shape reflection and arbitrary direction patterns are not recognized.
+
 ## Technical appendix
 
 The following records preserve exact captured definitions and selectors. Read the guide above first.
@@ -434,6 +444,22 @@ Modeling hints:
 ~~~json
 [
 ]
+~~~
+
+
+Derived repeated design structure evidence (review only):
+
+~~~json
+{
+  "capture_scope": "automatic",
+  "confidence": "candidate",
+  "coordinate_rounding_mm": 1e-06,
+  "groups": [],
+  "note": "Measured candidate families only; no inferred intent or geometry equivalence. Axis-aligned runs only; rotations, shape reflection and arbitrary direction patterns are not recognized.",
+  "schema": "design-recognition/1",
+  "skipped": [],
+  "source_sha256": "3c20774ab06c65c07a21863218268fac0113ded6a06c86264d65295808ab26d7"
+}
 ~~~
 
 ## Reconstruction limits

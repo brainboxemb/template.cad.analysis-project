@@ -1,0 +1,10 @@
+{
+  "schema": "design-recognition/1",
+  "source_sha256": "3c20774ab06c65c07a21863218268fac0113ded6a06c86264d65295808ab26d7",
+  "coordinate_rounding_mm": 1e-06,
+  "capture_scope": "automatic",
+  "confidence": "candidate",
+  "groups": [],
+  "skipped": [],
+  "note": "Measured candidate families only; no inferred intent or geometry equivalence. Axis-aligned runs only; rotations, shape reflection and arbitrary direction patterns are not recognized."
+}
