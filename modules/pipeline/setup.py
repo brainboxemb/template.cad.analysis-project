@@ -3,8 +3,6 @@ from pathlib import Path
 import subprocess
 import sys
 
-from reproduction import build_wheels, selected
-
 
 def main():
     root = Path(__file__).resolve().parents[2]
@@ -14,6 +12,7 @@ def main():
     (root / "ext").mkdir(exist_ok=True)
     # Ordinary analysis needs only the analyzer checkout.
     import yaml
+    from reproduction import build_wheels, selected
     pins = yaml.safe_load((root / "dependencies.repos").read_text())
     if not selected(root):
         pins["repositories"] = {"analyzer": pins["repositories"]["analyzer"]}
