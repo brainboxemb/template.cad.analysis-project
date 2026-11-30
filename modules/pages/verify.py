@@ -33,7 +33,17 @@ def verify(site: Path, project: Path):
                 raise ValueError(f"Missing design context metadata: {data}")
         if not all(s in html for s in ("Download complete analysis (.zip)", "Download analysis (.md)", "Download AI reconstruction context (.md)")):
             raise ValueError(f"Missing prominent download links: {data}")
+        recognition = json.loads((data / "report/recognition.json").read_text())
+        context = (data / "report/design-context.md").read_text()
+        context_html = (site / "analysis" / owner / f"{revision}-context" / "index.html").read_text()
+        if (recognition["schema"] != "design-recognition/1"
+                or recognition["source_sha256"] != row["sha256"]
+                or not all("Repeated design structures" in text for text in (html, context, context_html))
+                or "recognition.json" not in html):
+            raise ValueError(f"Missing recognition evidence or presentation: {data}")
         with ZipFile(data / "analysis.zip") as archive:
+            if archive.read("report/recognition.json") != (data / "report/recognition.json").read_bytes():
+                raise ValueError(f"Archive recognition evidence mismatch: {data}")
             if archive.testzip() is not None or archive.read("report/design-context.md") != (data / "report/design-context.md").read_bytes() or archive.read("report/report.md") != (data / "report/report.md").read_bytes() or archive.read("revision.yml") != (data.parent / "revision.yml").read_bytes():
                 raise ValueError(f"Archive differs from accepted revision reports: {data}")
         settings = project / "models" / owner / "analysis.yml"

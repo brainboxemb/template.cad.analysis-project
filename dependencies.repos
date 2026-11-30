@@ -3,4 +3,4 @@ repositories:
   analyzer:
     type: git
     url: https://github.com/brainboxemb/tool.cad.analyzer.git
-    version: bf1da9ba66d42c12cbd2b0290b5c53a734fa1331
+    version: fa37473c425fbb6cc19034f44948791be2776719
