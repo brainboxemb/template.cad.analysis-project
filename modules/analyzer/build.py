@@ -23,9 +23,9 @@ def select(project, target):
             raise ValueError(f"Symlink owner: {owner}")
         config = owner / "analysis.yml"
         data = yaml.safe_load(config.read_text(encoding="utf-8")) if config.exists() else {}
-        if not isinstance(data, dict) or set(data) - {"enabled", "title", "description", "step_previews"}:
+        if not isinstance(data, dict) or set(data) - {"enabled", "title", "description", "step_previews", "forge_reproduction"}:
             raise ValueError(f"Invalid analysis settings: {config}")
-        for flag, default in (("enabled", True), ("step_previews", False)):
+        for flag, default in (("enabled", True), ("step_previews", False), ("forge_reproduction", False)):
             if type(data.get(flag, default)) is not bool:
                 raise ValueError(f"{flag} must be true or false: {config}")
         if any(not isinstance(data[k], str) for k in ("title", "description") if k in data):
@@ -59,7 +59,9 @@ def run(project, out, ref):
     if metadata:
         build_project(stage, out, source_ref=ref,
                       step_previews=[owner for owner, config in metadata.items()
-                                     if config.get("step_previews", False)])
+                                     if config.get("step_previews", False)],
+                      forge_reproduction=[owner for owner, config in metadata.items()
+                                          if config.get("forge_reproduction", False)])
         registers = {owner: config["revisions"] for owner, config in metadata.items()}
         for owner, config in metadata.items():
             index = out / "content" / "analysis" / owner / "_index.md"
