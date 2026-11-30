@@ -109,24 +109,9 @@ def _verify_reproduction(site, data, row, html, enabled):
                 raise ValueError(f"Reproduced model identity mismatch: {data}")
             if not all(name in detail for name in ("model.py", "model.sc", "preview.png", "comparison.json", "surface.json")):
                 raise ValueError(f"Missing reproduction downloads: {data}")
-            surface = json.loads((root / "surface.json").read_text())
-            if (surface["schema"] != "surface-comparison/1"
-                    or surface["source_export"]["source_sha256"] != row["sha256"]
-                    or surface["candidate_export"]["source_sha256"] != result["candidate_sha256"]
-                    or "Independent sampled surface verification" not in detail):
-                raise ValueError(f"Invalid surface evidence: {data}")
-            maximum = max(surface[key]["max_mm"] for key in
-                          ("source_to_candidate", "candidate_to_source"))
-            if (not math.isfinite(maximum) or maximum < 0
-                    or surface["tolerance_mm"] != 0.05
-                    or result["surface_max_mm"] != maximum
-                    or result["surface_status"] != surface["status"]
-                    or surface["status"] != ("pass" if maximum <= 0.05 else "different")):
-                raise ValueError(f"Inconsistent surface comparison: {data}")
-            expected = "pass" if (result["checks_passed"] == result["checks_total"]
-                                  and surface["status"] == "pass") else "different"
-            if status != expected:
-                raise ValueError(f"Incorrect combined reproduction status: {data}")
+            _verify_surface(root, row, result)
+            if "Independent sampled surface verification" not in detail:
+                raise ValueError(f"Missing surface presentation: {data}")
     print("FORGE_REPRODUCTION", owner, revision, status, flush=True)
 
 
@@ -168,6 +153,12 @@ def _verify_parameter_review(site, data, row, enabled):
                     or default["candidate_sha256"] != hashlib.sha256(
                         (root / "default/model.sc").read_bytes()).hexdigest()):
                 raise ValueError(f"Invalid default candidate evidence: {data}")
+            _verify_surface(root / "default", row, default)
+            for name in ("comparison.json", "surface.json", "reproduction.json"):
+                asset = "default/" + name
+                if (archive.read("reproduction/parametric/" + asset) != (root / asset).read_bytes()
+                        or "parametric/" + asset not in detail):
+                    raise ValueError(f"Missing or mismatched default verification evidence: {asset}")
             families = result.get("selected_families")
             if families is None:
                 families = [result["proposal"]]
@@ -225,6 +216,27 @@ def _verify_parameter_review(site, data, row, enabled):
                 if not (root / part / "model.sc").is_file() or f"parametric/{part}/model.sc" not in detail:
                     raise ValueError(f"Missing native review download: {part}")
     print("FORGE_PARAMETER_REVIEW", owner, revision, status, flush=True)
+
+
+def _verify_surface(root, row, result):
+    """Check independent sampled surface evidence for any reproduced default."""
+    surface = json.loads((root / "surface.json").read_text())
+    if (surface["schema"] != "surface-comparison/1"
+            or surface["source_export"]["source_sha256"] != row["sha256"]
+            or surface["candidate_export"]["source_sha256"] != result["candidate_sha256"]):
+        raise ValueError(f"Invalid surface identity: {root}")
+    maxima = [surface[key]["max_mm"] for key in
+              ("source_to_candidate", "candidate_to_source")]
+    if (not all(math.isfinite(value) and value >= 0 for value in maxima)
+            or surface["tolerance_mm"] != 0.05
+            or result["surface_max_mm"] != max(maxima)
+            or result["surface_status"] != surface["status"]
+            or surface["status"] != ("pass" if max(maxima) <= 0.05 else "different")):
+        raise ValueError(f"Inconsistent surface comparison: {root}")
+    expected = "pass" if (result["checks_passed"] == result["checks_total"]
+                          and surface["status"] == "pass") else "different"
+    if result["status"] != expected:
+        raise ValueError(f"Incorrect combined reproduction status: {root}")
 
 
 def _verify_mirrors(mirrors, detail, data):
