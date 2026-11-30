@@ -47,7 +47,9 @@ def verify(site: Path, project: Path):
             if archive.testzip() is not None or archive.read("report/design-context.md") != (data / "report/design-context.md").read_bytes() or archive.read("report/report.md") != (data / "report/report.md").read_bytes() or archive.read("revision.yml") != (data.parent / "revision.yml").read_bytes():
                 raise ValueError(f"Archive differs from accepted revision reports: {data}")
         settings = project / "models" / owner / "analysis.yml"
-        enabled = yaml.safe_load(settings.read_text()).get("step_previews", False) if settings.exists() else False
+        config = yaml.safe_load(settings.read_text()) if settings.exists() else {}
+        _verify_reproduction(site, data, row, html, config.get("forge_reproduction", False))
+        enabled = config.get("step_previews", False)
         steps_path = data / "steps/manifest.json"
         if enabled != steps_path.is_file():
             raise ValueError(f"Timeline preview option mismatch: {data}")
@@ -70,3 +72,41 @@ def verify(site: Path, project: Path):
         if "Revision history" not in (site / "analysis" / owner / "index.html").read_text():
             raise ValueError(f"Missing model history: {owner}")
     print("ANALYSIS_SITE_VERIFIED", len(rows), flush=True)
+
+
+def _verify_reproduction(site, data, row, html, enabled):
+    root = data / "reproduction"
+    manifest = root / "reproduction.json"
+    if enabled != manifest.is_file():
+        raise ValueError(f"Forge reproduction option mismatch: {data}")
+    if not enabled:
+        if "forge_reproduction" in row:
+            raise ValueError(f"Unexpected reproduction status: {data}")
+        return
+    result = json.loads(manifest.read_text())
+    status = result["status"]
+    if (result["schema"] != "forge-reproduction/1"
+            or result["source_sha256"] != row["sha256"]
+            or not result["source_unchanged"]
+            or status not in {"pass", "different", "unsupported", "blocked"}
+            or row["forge_reproduction"] != status):
+        raise ValueError(f"Invalid reproduction evidence: {data}")
+    owner, revision = row["analysis"], row["revision"]
+    detail = (site / "analysis" / owner / f"{revision}-reproduction/index.html").read_text()
+    if f"{revision}-reproduction/" not in html or "reproduction.json" not in detail:
+        raise ValueError(f"Missing reproduction presentation: {data}")
+    with ZipFile(data / "analysis.zip") as archive:
+        if archive.read("reproduction/reproduction.json") != manifest.read_bytes():
+            raise ValueError(f"Reproduction archive mismatch: {data}")
+        if status in {"pass", "different"}:
+            for filename in ("model.py", "comparison.json", "preview.png"):
+                asset = root / filename
+                if archive.read("reproduction/" + filename) != asset.read_bytes():
+                    raise ValueError(f"Reproduction archive asset mismatch: {asset}")
+            if hashlib.sha256((root / "model.sc").read_bytes()).hexdigest() != result["candidate_sha256"]:
+                raise ValueError(f"Reproduced model identity mismatch: {data}")
+            if not all(name in detail for name in ("model.py", "model.sc", "preview.png", "comparison.json")):
+                raise ValueError(f"Missing reproduction downloads: {data}")
+            if status == "pass" and result["checks_passed"] != result["checks_total"]:
+                raise ValueError(f"Incorrect passing reproduction: {data}")
+    print("FORGE_REPRODUCTION", owner, revision, status, flush=True)
